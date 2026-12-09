@@ -46,6 +46,7 @@ Overrides a few nixpkgs packages with tweaks I need:
 
 - **`kicad-x11`** - Forces the `GDK_BACKEND=x11` environment variable to avoid Wayland rendering issues.
 - **`kicad-unstable-x11`** - Same X11 wrapper, but using the latest KiCad from nixpkgs-unstable.
+- **`vcv-rack`** - Replaces the pffft dependency download with VCV Rack's own mirror, because the Bitbucket repo nixpkgs fetches it from was deleted (HTTP 410). The archive is byte-identical.
 
 ## Usage
 
