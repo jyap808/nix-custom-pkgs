@@ -17,22 +17,25 @@ Device firmware update (DFU) USB programmer. Built from upstream git rather than
 
 All-in-one multi-OS software tool for programming STM32 products. Built from the ST installer zip, based on and modified from [this comment](https://github.com/NixOS/nixpkgs/issues/355181#issuecomment-3595404667).
 
-Note: uses `requireFile`, so you must download [`SetupSTM32CubeProgrammer_linux_64.zip`](https://www.st.com/en/development-tools/stm32cubeprog.html) and add it to the Nix store before building.
+Note: uses `requireFile`, so you must download [`SetupSTM32CubeProgrammer_2.24.0_linux-x86_64.zip`](https://www.st.com/en/development-tools/stm32cubeprog.html) and add it to the Nix store before building.
 
-ST's bundled udev rules are not installed into the default output, because they
-collide with `stlink`'s `49-stlinkv*.rules` when both are in `home.packages` or
-`environment.systemPackages`. They are available separately as the `udev`
-output:
+ST's bundled udev rules are not installed into the default output, because their
+filenames collide with `stlink`'s `49-stlinkv*.rules` when both are in
+`home.packages` or `environment.systemPackages` (buildEnv hard-errors on the
+duplicate paths). They are available separately as the opt-in `udev` output.
+
+In practice this is rarely needed: `openocd`'s `60-openocd.rules` already
+covers the common ST-LINK ids (`3744`/`3748`/`374b`/`3752`/`374d`/`374e`/`374f`/
+`3753`/`3754`, with `uaccess`), and QMK's rules cover STM32 DFU (`0483:df11`).
+Add the `udev` output for J-Link probes, `0483:3755`/`3757` devices, or to
+avoid relying on OpenOCD's rules incidentally covering CubeProgrammer:
 
 ```nix
-# Only needed for J-Link, or STM32 DFU access without QMK's 50-qmk.rules
 services.udev.packages = [ pkgs.stm32cubeprogrammer.udev ];
 ```
 
-Use either `pkgs.stlink` or `pkgs.stm32cubeprogrammer.udev` for ST-Link access, not
-both. Duplicate rule filenames in `services.udev.packages` don't error - later
-packages silently overwrite earlier ones, so you'd lose `stlink`'s extra
-`0483:374a` and `0483:3744` coverage.
+Note the bundled DFU rule is `MODE="0666"`; if QMK rules are also present,
+the later-processed file wins per attribute.
 
 ## Overlays
 
